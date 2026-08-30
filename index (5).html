@@ -1,0 +1,309 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>KrishiQueue - Smart Procurement Centre</title>
+<style>
+*{box-sizing:border-box}
+:root{--bg:#f4f7f4;--card:#fff;--text:#17231b;--muted:#68756c;--primary:#1d7a45;--primary2:#145c34;--accent:#f0a83b;--danger:#d94b4b;--border:#dfe7e1;--shadow:0 8px 24px rgba(20,50,30,.08)}
+body{margin:0;font-family:Inter,system-ui,-apple-system,Segoe UI,Roboto,Arial,sans-serif;background:var(--bg);color:var(--text)}
+header{background:linear-gradient(135deg,var(--primary2),var(--primary));color:#fff;padding:18px 20px;position:sticky;top:0;z-index:10;box-shadow:0 3px 14px #0002}
+.header{max-width:1200px;margin:auto;display:flex;align-items:center;justify-content:space-between;gap:15px}
+.brand{font-size:24px;font-weight:800}.brand span{color:#ffd27a}.tag{font-size:12px;opacity:.9}
+nav{display:flex;gap:7px;flex-wrap:wrap;max-width:1200px;margin:14px auto 0}
+nav button,.btn{border:0;border-radius:10px;padding:11px 15px;font-weight:700;cursor:pointer}
+nav button{background:#ffffff18;color:#fff;border:1px solid #ffffff33}
+nav button.active,nav button:hover{background:#fff;color:var(--primary2)}
+main{max-width:1200px;margin:22px auto;padding:0 16px}.page{display:none}.page.active{display:block}
+.grid{display:grid;grid-template-columns:repeat(12,1fr);gap:16px}.card{grid-column:span 12;background:var(--card);border:1px solid var(--border);border-radius:16px;padding:18px;box-shadow:var(--shadow)}
+.span6{grid-column:span 6}.span4{grid-column:span 4}.span8{grid-column:span 8}
+h1,h2,h3{margin:0 0 10px}h1{font-size:28px}h2{font-size:20px}h3{font-size:16px}p{color:var(--muted);line-height:1.55}
+label{display:block;font-size:13px;font-weight:700;margin:11px 0 6px}
+input,select,textarea{width:100%;padding:12px;border:1px solid var(--border);border-radius:10px;background:#fbfdfb;font-size:14px}
+input:focus,select:focus,textarea:focus{outline:2px solid #1d7a4533;border-color:var(--primary)}
+.btn{background:var(--primary);color:#fff;margin-top:12px}.btn:hover{background:var(--primary2)}.btn.secondary{background:#e8f2eb;color:var(--primary2)}.btn.warn{background:var(--accent);color:#392400}.btn.danger{background:var(--danger)}
+.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:12px}.stat{padding:15px;border-radius:13px;background:#f3f8f4;border:1px solid var(--border)}.stat b{display:block;font-size:25px;margin-top:5px}
+.badge{display:inline-block;padding:5px 9px;border-radius:999px;font-size:12px;font-weight:800}.green{background:#ddf5e5;color:#176b39}.yellow{background:#fff0cb;color:#805900}.red{background:#ffe0e0;color:#a72e2e}.blue{background:#e2efff;color:#215e99}
+table{width:100%;border-collapse:collapse;margin-top:10px}th,td{text-align:left;padding:11px 8px;border-bottom:1px solid var(--border);font-size:13px}th{color:var(--muted);font-size:12px}
+.hero{background:linear-gradient(135deg,#e8f6ec,#fff8e8);border:1px solid #d8eadc}.notice{padding:12px;border-radius:11px;background:#fff8e6;border-left:4px solid var(--accent);margin-top:12px}.empty{padding:25px;text-align:center;color:var(--muted)}
+.queue-number{font-size:54px;font-weight:900;color:var(--primary);line-height:1}.progress{height:9px;background:#e6ece7;border-radius:99px;overflow:hidden;margin:10px 0}.progress i{display:block;height:100%;background:var(--primary);width:0}
+.actions{display:flex;gap:8px;flex-wrap:wrap}.toast{position:fixed;right:18px;bottom:18px;background:#17231b;color:#fff;padding:13px 16px;border-radius:11px;display:none;z-index:50;box-shadow:var(--shadow)}
+.modal{position:fixed;inset:0;background:#0008;display:none;align-items:center;justify-content:center;padding:20px;z-index:20}.modal.show{display:flex}.modalbox{background:#fff;border-radius:18px;max-width:460px;width:100%;padding:22px;max-height:90vh;overflow:auto}
+.hidden{display:none!important}.small{font-size:12px;color:var(--muted)}footer{text-align:center;padding:30px;color:var(--muted);font-size:12px}
+@media(max-width:800px){.span6,.span4,.span8{grid-column:span 12}.stats{grid-template-columns:repeat(2,1fr)}.header{align-items:flex-start;flex-direction:column}}
+@media(max-width:480px){.stats{grid-template-columns:1fr 1fr}nav button{flex:1}}
+</style>
+</head>
+<body>
+<header>
+<div class="header">
+<div><div class="brand">🌾 Krishi<span>Queue</span></div><div class="tag">Smart Farmer Procurement & Queue Management</div></div>
+<div id="clock" class="tag"></div>
+</div>
+<nav>
+<button class="active" onclick="showPage('home',this)">Dashboard</button>
+<button onclick="showPage('register',this)">Farmer Registration</button>
+<button onclick="showPage('booking',this)">Book Slot</button>
+<button onclick="showPage('status',this)">My Status</button>
+<button onclick="showPage('admin',this)">Admin</button>
+</nav>
+</header>
+
+<main>
+<section id="home" class="page active">
+<div class="grid">
+<div class="card hero span8"><h1>Procurement without the long wait.</h1><p>Farmers register, choose a procurement slot, receive a queue number and track procurement/payment status from one platform.</p><div class="actions"><button class="btn" onclick="showPage('register')">Register Farmer</button><button class="btn secondary" onclick="showPage('booking')">Book a Slot</button></div></div>
+<div class="card span4"><h2>Today's live queue</h2><div class="queue-number" id="homeQueue">0</div><p>Farmers currently waiting</p><div class="progress"><i id="queueProgress"></i></div><span class="badge green">Centre Open</span></div>
+<div class="card"><h2>Live system</h2><div class="stats">
+<div class="stat">👨‍🌾<span class="small">Registered Farmers</span><b id="farmersCount">0</b></div>
+<div class="stat">📅<span class="small">Slots Booked</span><b id="slotsCount">0</b></div>
+<div class="stat">⏱️<span class="small">Est. Waiting</span><b id="waitCount">0 min</b></div>
+<div class="stat">💳<span class="small">Payments Pending</span><b id="pendingCount">0</b></div>
+</div></div>
+</div>
+</section>
+
+<section id="register" class="page">
+<div class="grid">
+<div class="card span6"><h1>Farmer Registration</h1><p>Register a farmer. The record is stored in Cloud Firestore.</p>
+<form id="regForm">
+<label>Farmer Name *</label><input id="rName" required placeholder="e.g. Ramesh Kumar">
+<label>Mobile Number *</label><input id="rPhone" required inputmode="numeric" pattern="[0-9]{10}" maxlength="10" placeholder="10-digit mobile number">
+<label>Farmer ID / Aadhaar last 4 digits</label><input id="rId" maxlength="4" inputmode="numeric" placeholder="e.g. 4821">
+<label>Village *</label><input id="rVillage" required placeholder="Village name">
+<label>Crop *</label><select id="rCrop"><option>Paddy</option><option>Wheat</option><option>Maize</option><option>Cotton</option><option>Other</option></select>
+<label>Expected Quantity (quintals) *</label><input id="rQty" required type="number" min="1" step="0.1" placeholder="e.g. 25">
+<button class="btn" type="submit">Register Farmer</button>
+</form></div>
+<div class="card span6"><h2>Registration details</h2><p>Each farmer receives a unique Farmer ID. The same farmer can then be selected for slot booking.</p><div class="notice">🔒 Firestore is the source of truth. Data is no longer kept only in browser localStorage.</div></div>
+</div>
+</section>
+
+<section id="booking" class="page">
+<div class="grid">
+<div class="card span6"><h1>Book Procurement Slot</h1><p>Select a registered farmer and an available slot.</p>
+<form id="bookForm">
+<label>Farmer *</label><select id="bFarmer" required><option value="">Loading farmers...</option></select>
+<label>Procurement Date *</label><input id="bDate" type="date" required>
+<label>Time Slot *</label><select id="bTime">
+<option>08:00 - 09:00</option><option>09:00 - 10:00</option><option>10:00 - 11:00</option><option>11:00 - 12:00</option><option>14:00 - 15:00</option><option>15:00 - 16:00</option><option>16:00 - 17:00</option>
+</select>
+<button class="btn" type="submit">Confirm Slot</button>
+</form></div>
+<div class="card span6"><h2>Live slot capacity</h2><div id="slotSummary"></div><div class="notice">Maximum 10 bookings per time slot. Firestore transactions are used when a booking is created.</div></div>
+</div>
+</section>
+
+<section id="status" class="page">
+<div class="grid"><div class="card"><h1>Farmer Status</h1><p>Enter your booking ID to see live queue, procurement and payment status.</p>
+<div class="actions"><input id="searchBooking" placeholder="Example: KQ-AB12CD" style="max-width:280px"><button class="btn" onclick="lookupBooking()">Track Booking</button></div>
+<div id="statusResult"></div></div></div>
+</section>
+
+<section id="admin" class="page">
+<div id="adminLogin" class="card"><h1>Admin Login</h1><p>Admin access is protected by Firebase Authentication.</p><form id="loginForm" style="max-width:430px"><label>Email</label><input id="adminEmail" type="email" required placeholder="admin@example.com"><label>Password</label><input id="adminPassword" type="password" required><button class="btn" type="submit">Sign in</button></form></div>
+<div id="adminPanel" class="hidden">
+<div class="grid">
+<div class="card"><div class="actions" style="justify-content:space-between"><div><h1>Admin / Procurement Centre</h1><p>Manage the live Firestore queue.</p></div><button class="btn secondary" onclick="adminLogout()">Logout</button></div>
+<div class="stats"><div class="stat">👨‍🌾<span class="small">Farmers</span><b id="aFarmers">0</b></div><div class="stat">📋<span class="small">Bookings</span><b id="aBookings">0</b></div><div class="stat">🌾<span class="small">In Procurement</span><b id="aProc">0</b></div><div class="stat">💰<span class="small">Paid</span><b id="aPaid">0</b></div></div></div>
+<div class="card"><h2>Bookings & Queue</h2><div class="actions"><button class="btn" onclick="advanceQueue()">Call Next Farmer</button></div>
+<div style="overflow:auto"><table><thead><tr><th>Booking</th><th>Farmer</th><th>Slot</th><th>Queue</th><th>Procurement</th><th>Payment</th><th>Action</th></tr></thead><tbody id="bookingTable"></tbody></table></div></div>
+</div></div>
+</section>
+</main>
+
+<footer>KrishiQueue • Firebase Firestore live version</footer>
+<div id="toast" class="toast"></div>
+
+<script type="module">
+import { initializeApp } from "https://www.gstatic.com/firebasejs/12.1.0/firebase-app.js";
+import { getFirestore, collection, addDoc, doc, getDoc, getDocs, query, where, orderBy, onSnapshot, runTransaction, serverTimestamp, updateDoc } from "https://www.gstatic.com/firebasejs/12.1.0/firebase-firestore.js";
+import { getAuth, signInAnonymously, signInWithEmailAndPassword, signOut, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/12.1.0/firebase-auth.js";
+
+/* ==========================================================
+   STEP 1: REPLACE ONLY THESE VALUES WITH YOUR FIREBASE WEB APP
+   CONFIG: Firebase Console -> Project settings -> Your apps -> Web app
+   ========================================================== */
+// For Firebase JS SDK v7.20.0 and later, measurementId is optional
+const firebaseConfig = {
+  apiKey: "AIzaSyBGbLoh2seMOAVWZ3E_TCyItGPPKKb8Ga8",
+  authDomain: "farmerqueue.firebaseapp.com",
+  projectId: "farmerqueue",
+  storageBucket: "farmerqueue.firebasestorage.app",
+  messagingSenderId: "64447415531",
+  appId: "1:64447415531:web:b38b01659d9f52baa9aaae",
+  measurementId: "G-NXX6LLYYNP"
+};
+const app = initializeApp(firebaseConfig);
+const db = getFirestore(app);
+const auth = getAuth(app);
+
+async function ensurePublicAuth(){
+  if(!auth.currentUser){
+    try { await signInAnonymously(auth); }
+    catch(e){ console.error(e); toast("Enable Anonymous Authentication in Firebase."); }
+  }
+}
+ensurePublicAuth();
+
+const CAPACITY = 10;
+const TIMES = ["08:00 - 09:00","09:00 - 10:00","10:00 - 11:00","11:00 - 12:00","14:00 - 15:00","15:00 - 16:00","16:00 - 17:00"];
+let farmers = [];
+let bookings = [];
+let unsubscribeFarmers = null, unsubscribeBookings = null;
+
+const $ = id => document.getElementById(id);
+const esc = v => String(v ?? "").replace(/[&<>"']/g,m=>({"&":"&amp;","<":"&lt;",">":"&gt;","\"":"&quot;","'":"&#39;"}[m]));
+function toast(msg){const t=$("toast");t.textContent=msg;t.style.display="block";clearTimeout(window.__toast);window.__toast=setTimeout(()=>t.style.display="none",3000)}
+function today(){return new Date().toISOString().slice(0,10)}
+function uid(prefix){return prefix+"-"+Math.random().toString(36).slice(2,8).toUpperCase()}
+function badge(s){const c=s==="Paid"||s==="Completed"?"green":s==="In Procurement"?"yellow":s==="Rejected"?"red":"blue";return `<span class="badge ${c}">${esc(s)}</span>`}
+
+window.showPage = function(id,btn){
+ document.querySelectorAll(".page").forEach(x=>x.classList.remove("active"));
+ $(id).classList.add("active");
+ document.querySelectorAll("nav button").forEach(x=>x.classList.remove("active"));
+ if(btn)btn.classList.add("active");
+ if(id==="booking")renderFarmers();
+ if(id==="admin")renderAdmin();
+};
+
+$("bDate").min=today(); $("bDate").value=today();
+
+$("regForm").addEventListener("submit",async e=>{
+ e.preventDefault();
+ try{
+  const farmer={id:uid("F"),name:$("rName").value.trim(),phone:$("rPhone").value.trim(),doc:$("rId").value.trim(),village:$("rVillage").value.trim(),crop:$("rCrop").value,qty:Number($("rQty").value),createdAt:serverTimestamp()};
+  await addDoc(collection(db,"farmers"),farmer);
+  e.target.reset(); toast("Farmer registered: "+farmer.id);
+  showPage("booking"); renderFarmers();
+ }catch(err){console.error(err);toast("Registration failed: "+err.message)}
+});
+
+function renderFarmers(){
+ const s=$("bFarmer");
+ s.innerHTML=farmers.length?'<option value="">Select farmer</option>':'<option value="">Register a farmer first</option>';
+ farmers.forEach(f=>s.insertAdjacentHTML("beforeend",`<option value="${esc(f.id)}">${esc(f.name)} — ${esc(f.village)}</option>`));
+ renderSlotSummary();
+}
+
+$("bDate").addEventListener("change",renderSlotSummary);
+$("bTime").addEventListener("change",renderSlotSummary);
+
+function renderSlotSummary(){
+ const d=$("bDate").value,t=$("bTime").value;
+ const n=bookings.filter(b=>b.date===d&&b.time===t&&b.status!=="Cancelled").length;
+ $("slotSummary").innerHTML=`<div class="stat"><span class="small">${esc(d||"Select date")} • ${esc(t)}</span><b>${n}/${CAPACITY}</b><span class="small">${Math.max(0,CAPACITY-n)} slots remaining</span></div>`;
+}
+
+$("bookForm").addEventListener("submit",async e=>{
+ e.preventDefault();
+ const farmerId=$("bFarmer").value,date=$("bDate").value,time=$("bTime").value;
+ if(!farmerId)return toast("Please select a farmer");
+ try{
+  const bookingRef=doc(collection(db,"bookings"));
+  const counterRef=doc(db,"counters",`${date}_${time.replace(/[^0-9]/g,"")}`);
+  await runTransaction(db,async tx=>{
+   const snap=await tx.get(counterRef);
+   const count=snap.exists()?snap.data().count:0;
+   if(count>=CAPACITY)throw new Error("This slot is full.");
+   const farmer=farmers.find(f=>f.id===farmerId);
+   if(!farmer)throw new Error("Farmer not found.");
+   const qRef=doc(db,"settings","queue");
+   const qSnap=await tx.get(qRef);
+   const nextQueue=(qSnap.exists()?Number(qSnap.data().nextQueue||0):0)+1;
+   tx.set(counterRef,{date,time,count:count+1,updatedAt:serverTimestamp()},{merge:true});
+   tx.set(qRef,{nextQueue,updatedAt:serverTimestamp()},{merge:true});
+   tx.set(bookingRef,{id:bookingRef.id.toUpperCase().replace(/[^A-Z0-9]/g,"").slice(0,12),farmerId,date,time,queue:nextQueue,procurement:"Waiting",payment:"Pending",status:"Booked",createdAt:serverTimestamp()});
+  });
+  const created=(await getDoc(bookingRef)).data();
+  $("searchBooking").value=created.id;
+  toast("Slot booked successfully!");
+  showPage("status"); lookupBooking();
+ }catch(err){console.error(err);toast(err.message||"Booking failed")}
+});
+
+window.lookupBooking = async function(){
+ const id=$("searchBooking").value.trim().toUpperCase();
+ if(!id)return toast("Enter a booking ID");
+ const out=$("statusResult"); out.innerHTML="<div class='empty'>Loading...</div>";
+ try{
+  const q1=query(collection(db,"bookings"),where("id","==",id));
+  const snap=await getDocs(q1);
+  if(snap.empty){out.innerHTML="<div class='empty'>No booking found. Check the Booking ID.</div>";return}
+  const b=snap.docs[0].data();
+  const fSnap=await getDocs(query(collection(db,"farmers"),where("id","==",b.farmerId)));
+  const f=fSnap.empty?{}:fSnap.docs[0].data();
+  const ahead=Math.max(0,bookings.filter(x=>x.date===b.date&&x.queue<b.queue&&x.procurement==="Waiting").length);
+  const wait=ahead*15;
+  out.innerHTML=`<div class="card" style="margin-top:18px;border:1px solid #cfe4d4">
+  <h2>${esc(f.name||"Farmer")} <span class="badge blue">${esc(b.id)}</span></h2>
+  <p>${esc(f.crop||"")} • ${esc(f.qty||"")} quintals • ${esc(f.village||"")}</p>
+  <div class="stats"><div class="stat"><span class="small">Queue Number</span><b>${b.queue}</b></div><div class="stat"><span class="small">People Ahead</span><b>${ahead}</b></div><div class="stat"><span class="small">Estimated Wait</span><b>${wait} min</b></div><div class="stat"><span class="small">Slot</span><b style="font-size:16px">${esc(b.time)}</b></div></div>
+  <p><b>Procurement:</b> ${badge(b.procurement)} &nbsp; <b>Payment:</b> ${badge(b.payment)}</p>
+  <div class="notice">🔔 Live status is read from Cloud Firestore.</div></div>`;
+ }catch(err){console.error(err);out.innerHTML=`<div class="empty">Could not load booking: ${esc(err.message)}</div>`}
+};
+
+function renderAdmin(){
+ $("aFarmers").textContent=farmers.length;
+ $("aBookings").textContent=bookings.length;
+ $("aProc").textContent=bookings.filter(b=>b.procurement==="In Procurement").length;
+ $("aPaid").textContent=bookings.filter(b=>b.payment==="Paid").length;
+ const tb=$("bookingTable");
+ if(!bookings.length){tb.innerHTML='<tr><td colspan="7" class="empty">No bookings yet.</td></tr>';return}
+ tb.innerHTML=[...bookings].sort((a,b)=>a.queue-b.queue).map(b=>{
+  const f=farmers.find(x=>x.id===b.farmerId)||{};
+  return `<tr><td><b>${esc(b.id)}</b></td><td>${esc(f.name)}</td><td>${esc(b.date)}<br>${esc(b.time)}</td><td>#${b.queue}</td><td>${badge(b.procurement)}</td><td>${badge(b.payment)}</td><td><div class="actions"><button class="btn secondary" onclick="setProc('${b.docId}')">Procure</button><button class="btn secondary" onclick="setPaid('${b.docId}')">Paid</button></div></td></tr>`;
+ }).join("");
+}
+
+window.setProc=async function(docId){try{await updateDoc(doc(db,"bookings",docId),{procurement:"In Procurement",updatedAt:serverTimestamp()});toast("Farmer moved to procurement.")}catch(e){toast(e.message)}};
+window.setPaid=async function(docId){try{await updateDoc(doc(db,"bookings",docId),{procurement:"Completed",payment:"Paid",updatedAt:serverTimestamp()});toast("Payment marked as paid.")}catch(e){toast(e.message)}};
+
+window.advanceQueue=async function(){
+ const waiting=[...bookings].filter(b=>b.procurement==="Waiting"&&b.status==="Booked").sort((a,b)=>a.queue-b.queue);
+ if(!waiting.length)return toast("No waiting farmers.");
+ await updateDoc(doc(db,"bookings",waiting[0].docId),{procurement:"In Procurement",updatedAt:serverTimestamp()});
+ toast("Now calling queue #"+waiting[0].queue);
+};
+
+$("loginForm").addEventListener("submit",async e=>{
+ e.preventDefault();
+ try{await signInWithEmailAndPassword(auth,$("adminEmail").value.trim(),$("adminPassword").value);toast("Admin signed in.")}catch(err){toast("Login failed: "+err.message)}
+});
+window.adminLogout=()=>signOut(auth);
+
+onAuthStateChanged(auth,user=>{
+ const logged=!!user;
+ $("adminLogin").classList.toggle("hidden",logged);
+ $("adminPanel").classList.toggle("hidden",!logged);
+ if(logged)renderAdmin();
+});
+
+function startRealtime(){
+ if(unsubscribeFarmers)unsubscribeFarmers();
+ if(unsubscribeBookings)unsubscribeBookings();
+ unsubscribeFarmers=onSnapshot(collection(db,"farmers"),snap=>{
+  farmers=snap.docs.map(d=>({...d.data(),docId:d.id}));
+  $("farmersCount").textContent=farmers.length; renderFarmers(); renderAdmin();
+ },err=>toast("Farmers read error: "+err.message));
+ unsubscribeBookings=onSnapshot(collection(db,"bookings"),snap=>{
+  bookings=snap.docs.map(d=>({...d.data(),docId:d.id}));
+  const waiting=bookings.filter(b=>b.procurement==="Waiting"&&b.status==="Booked").length;
+  $("slotsCount").textContent=bookings.length;
+  $("pendingCount").textContent=bookings.filter(b=>b.payment!=="Paid").length;
+  $("homeQueue").textContent=waiting;
+  $("waitCount").textContent=(waiting*15)+" min";
+  $("queueProgress").style.width=Math.min(100,Math.max(5,waiting*5))+"%";
+  renderSlotSummary(); renderAdmin();
+ },err=>toast("Bookings read error: "+err.message));
+}
+startRealtime();
+
+function tick(){$("clock").textContent=new Date().toLocaleString("en-IN",{dateStyle:"medium",timeStyle:"medium"})}
+tick();setInterval(tick,1000);
+</script>
+</body>
+</html>
